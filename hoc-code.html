@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Học code: HTML, CSS, JS, Python</title>
+<style>
+:root{--bg:#eef2f7;--grid:#d9e1ec;--ink:#14213d;--mut:#5b6b85;--card:#fff;--ac:#2347d9;--ac2:#fca311;--line:#c8d3e3;--code:#0f1b33;--codefg:#e6edf9}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1626;--grid:#16223a;--ink:#e6edf9;--mut:#93a3bf;--card:#16223a;--ac:#7b9bff;--ac2:#fcb83d;--line:#2a3a5a;--code:#0a1120;--codefg:#e6edf9}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+header{padding:20px 16px 8px;max-width:860px;margin:auto}
+h1{font:800 1.9rem/1.15 Georgia,serif;margin:0 0 4px;letter-spacing:-.5px}
+header p{margin:0;color:var(--mut)}
+nav{display:flex;gap:6px;max-width:860px;margin:12px auto 0;padding:0 16px;position:sticky;top:env(safe-area-inset-top,0);z-index:5}
+nav button,.tabs button,.lang button{font:inherit;font-weight:600;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer;border-radius:8px}
+nav button{flex:1}
+nav button.on,.tabs button.on,.lang button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+main{max-width:860px;margin:auto;padding:16px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:4px 4px 0 var(--ink)}
+.card h2{margin:0 0 6px;font:700 1.25rem Georgia,serif}
+.card p{margin:6px 0}
+pre,textarea{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:var(--codefg);border-radius:8px;padding:12px;margin:8px 0;overflow-x:auto;white-space:pre}
+textarea{width:100%;min-height:220px;border:0;resize:vertical;tab-size:2}
+.try{font:inherit;font-weight:700;background:var(--ac2);color:#14213d;border:2px solid var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs,.lang{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+iframe{width:100%;height:260px;border:2px solid var(--ink);border-radius:8px;background:#fff}
+#py-out{min-height:90px;white-space:pre-wrap}
+input[type=text],input[type=password]{font:inherit;width:100%;padding:10px;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink)}
+.hint{font-size:.9rem;color:var(--mut)}
+.vid{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:var(--ink);font:inherit}
+.vid img{width:120px;border-radius:6px;flex:none}
+.vid b{display:block;font-size:.95rem;line-height:1.3}
+.vid small{color:var(--mut)}
+.err{color:#c62828;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>Học code từ số 0</h1>
+  <p>HTML, CSS, JavaScript và Python. Đọc, sửa code, bấm chạy.</p>
+</header>
+<nav id="nav">
+  <button class="on" data-t="learn">Bài học</button>
+  <button data-t="lab">Thực hành</button>
+  <button data-t="vid">Video</button>
+</nav>
+<main>
+
+<section id="learn" class="on"></section>
+
+<section id="lab">
+  <div class="card">
+    <h2>Sân thực hành</h2>
+    <div class="tabs" id="labtabs">
+      <button data-l="html" class="on">HTML</button><button data-l="css">CSS</button><button data-l="js">JS</button><button data-l="py">Python</button>
+    </div>
+    <textarea id="ed" spellcheck="false" aria-label="Trình soạn code"></textarea>
+    <div class="row"><button class="try" id="run">Chạy</button><span class="hint" id="status"></span></div>
+    <div id="webout"><iframe id="frame" title="Kết quả" sandbox="allow-scripts"></iframe></div>
+    <pre id="py-out" hidden>Kết quả Python sẽ hiện ở đây.</pre>
+  </div>
+</section>
+
+<section id="vid">
+  <div class="card">
+    <h2>Tìm video học code</h2>
+    <label for="key"><b>YouTube API key</b></label>
+    <input type="password" id="key" placeholder="Dán key vào đây (AIza...)" autocomplete="off">
+    <p class="hint">Key được lưu trong trình duyệt của bạn, không gửi đi đâu ngoài YouTube. Lấy key miễn phí ở Google Cloud Console, bật "YouTube Data API v3".</p>
+    <div class="row"><button class="try" id="savekey">Lưu key</button><button class="try" id="clrkey" style="background:var(--card);color:var(--ink)">Xóa key</button></div>
+  </div>
+  <div class="card">
+    <input type="text" id="q" value="học HTML CSS cơ bản">
+    <div class="row" style="margin-top:8px"><button class="try" id="search">Tìm video</button></div>
+    <div id="player"></div>
+    <div id="results"></div>
+  </div>
+</section>
+
+</main>
+<script>
+const LESSONS=[
+{id:"html",t:"HTML: khung của trang web",p:"HTML dùng thẻ để nói cho trình duyệt biết đâu là tiêu đề, đâu là đoạn văn, đâu là nút bấm.",c:`<h1>Xin chào!</h1>
+<p>Đây là đoạn văn đầu tiên của mình.</p>
+<button>Bấm thử</button>`},
+{id:"css",t:"CSS: trang trí cho trang",p:"CSS chọn một thẻ rồi đổi màu, cỡ chữ, khoảng cách. Thử đổi màu sang red hoặc cỡ chữ sang 60px.",c:`h1 { color: royalblue; font-size: 40px; }
+p { background: #fff3c4; padding: 8px; }
+button { padding: 10px 18px; border-radius: 8px; }`},
+{id:"js",t:"JavaScript: làm trang biết phản ứng",p:"JS chạy khi người dùng làm gì đó. Ví dụ dưới đây đếm số lần bấm nút. Cần chạy cùng HTML ở tab trước.",c:`const btn = document.querySelector("button");
+let dem = 0;
+btn.addEventListener("click", () => {
+  dem++;
+  btn.textContent = "Đã bấm " + dem + " lần";
+});`},
+{id:"py",t:"Python: ngôn ngữ dễ đọc nhất",p:"Python hợp để học tư duy lập trình: biến, vòng lặp, hàm. Bấm Chạy để xem kết quả ngay trên trang.",c:`def chao(ten):
+    return "Xin chào " + ten
+
+for i in range(1, 4):
+    print(i, chao("bạn"))
+
+ds = [3, 1, 2]
+print(sorted(ds))`}
+];
+const store={html:LESSONS[0].c,css:LESSONS[1].c,js:LESSONS[2].c,py:LESSONS[3].c};
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+
+$("#learn").innerHTML=LESSONS.map(l=>`<div class="card"><h2>${l.t}</h2><p>${l.p}</p><pre>${esc(l.c)}</pre><button class="try" data-go="${l.id}">Thử trong sân thực hành</button></div>`).join("");
+
+function show(t){
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===t));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  scrollTo(0,0);
+}
+$("#nav").onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t)};
+
+let cur="html";
+function setLang(l){
+  store[cur]=$("#ed").value;cur=l;
+  $("#ed").value=store[l];
+  document.querySelectorAll("#labtabs button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
+  $("#webout").hidden=l==="py";$("#py-out").hidden=l!=="py";
+}
+$("#labtabs").onclick=e=>{if(e.target.dataset.l)setLang(e.target.dataset.l)};
+document.addEventListener("click",e=>{if(e.target.dataset.go){show("lab");setLang(e.target.dataset.go)}});
+setLang("html");
+
+function runWeb(){
+  store[cur]=$("#ed").value;
+  $("#frame").srcdoc=`<!DOCTYPE html><meta charset="utf-8"><style>body{font-family:sans-serif;padding:12px}${store.css}</style>${store.html}<script>try{${store.js}}catch(e){document.body.insertAdjacentHTML("beforeend","<p style='color:red'>Lỗi JS: "+e.message+"</p>")}<\/script>`;
+}
+let pyodide=null;
+async function runPy(){
+  const out=$("#py-out"),st=$("#status");
+  store.py=$("#ed").value;
+  try{
+    if(!pyodide){
+      st.textContent="Đang tải Python (lần đầu hơi lâu)...";
+      await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/pyodide@0.26.4/pyodide.js";s.onload=res;s.onerror=()=>rej(new Error("Không tải được Python. Kiểm tra mạng."));document.head.appendChild(s)});
+      pyodide=await loadPyodide();
+    }
+    let buf="";
+    pyodide.setStdout({batched:s=>buf+=s+"\n"});
+    pyodide.setStderr({batched:s=>buf+=s+"\n"});
+    await pyodide.runPythonAsync(store.py);
+    out.textContent=buf||"(Chương trình chạy xong, không in gì cả. Dùng print() để xem kết quả.)";
+    st.textContent="";
+  }catch(err){out.textContent=String(err.message||err);st.textContent=""}
+}
+$("#run").onclick=()=>cur==="py"?runPy():runWeb();
+
+// YouTube
+const K="yt_api_key";
+function getKey(){try{return localStorage.getItem(K)||""}catch(e){return ""}}
+$("#key").value=getKey();
+$("#savekey").onclick=()=>{try{localStorage.setItem(K,$("#key").value.trim());$("#savekey").textContent="Đã lưu"}catch(e){$("#savekey").textContent="Không lưu được"}setTimeout(()=>$("#savekey").textContent="Lưu key",1500)};
+$("#clrkey").onclick=()=>{try{localStorage.removeItem(K)}catch(e){}$("#key").value=""};
+$("#search").onclick=async()=>{
+  const key=$("#key").value.trim(),q=$("#q").value.trim(),r=$("#results");
+  if(!key){r.innerHTML='<p class="err">Hãy dán YouTube API key ở trên trước.</p>';return}
+  r.textContent="Đang tìm...";
+  try{
+    const u="https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=8&relevanceLanguage=vi&q="+encodeURIComponent(q)+"&key="+encodeURIComponent(key);
+    const res=await fetch(u),d=await res.json();
+    if(d.error){r.innerHTML='<p class="err">'+esc(d.error.message)+'</p>';return}
+    r.innerHTML=d.items.map(v=>`<button class="vid" data-v="${v.id.videoId}"><img src="${v.snippet.thumbnails.medium.url}" alt=""><span><b>${esc(v.snippet.title)}</b><small>${esc(v.snippet.channelTitle)}</small></span></button>`).join("")||"Không có kết quả.";
+  }catch(e){r.innerHTML='<p class="err">Không kết nối được tới YouTube. Hãy mở file này bằng trình duyệt có mạng.</p>'}
+};
+$("#results").onclick=e=>{const b=e.target.closest("[data-v]");if(b){$("#player").innerHTML=`<iframe src="https://www.youtube.com/embed/${b.dataset.v}" allowfullscreen title="Video" style="height:210px;margin-bottom:8px"></iframe>`;$("#player").scrollIntoView({behavior:"smooth"})}};
+</script>
+</body>
+</html>
