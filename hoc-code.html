@@ -14,7 +14,7 @@ h1{font:800 1.9rem/1.15 Georgia,serif;margin:0 0 4px;letter-spacing:-.5px}
 header p{margin:0;color:var(--mut)}
 nav{display:flex;gap:6px;max-width:860px;margin:12px auto 0;padding:0 16px;position:sticky;top:env(safe-area-inset-top,0);z-index:5}
 nav button,.tabs button,.lang button{font:inherit;font-weight:600;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer;border-radius:8px}
-nav button{flex:1}
+nav button{flex:1;padding:8px 2px}
 nav button.on,.tabs button.on,.lang button.on{background:var(--ink);color:var(--bg)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
 main{max-width:860px;margin:auto;padding:16px}
@@ -27,7 +27,7 @@ textarea{width:100%;min-height:220px;border:0;resize:vertical;tab-size:2}
 .try{font:inherit;font-weight:700;background:var(--ac2);color:#14213d;border:2px solid var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tabs,.lang{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-iframe{width:100%;height:260px;border:2px solid var(--ink);border-radius:8px;background:#fff}
+iframe{width:100%;height:380px;border:2px solid var(--ink);border-radius:8px;background:#fff}
 #py-out{min-height:90px;white-space:pre-wrap}
 input[type=text],input[type=password]{font:inherit;width:100%;padding:10px;border:2px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink)}
 .hint{font-size:.9rem;color:var(--mut)}
@@ -45,6 +45,7 @@ input[type=text],input[type=password]{font:inherit;width:100%;padding:10px;borde
 </header>
 <nav id="nav">
   <button class="on" data-t="learn">Bài học</button>
+  <button data-t="samples">Mẫu</button>
   <button data-t="lab">Thực hành</button>
   <button data-t="vid">Video</button>
 </nav>
@@ -56,13 +57,18 @@ input[type=text],input[type=password]{font:inherit;width:100%;padding:10px;borde
   <div class="card">
     <h2>Sân thực hành</h2>
     <div class="tabs" id="labtabs">
-      <button data-l="html" class="on">HTML</button><button data-l="css">CSS</button><button data-l="js">JS</button><button data-l="py">Python</button>
+      <button data-l="html" class="on">HTML</button><button data-l="css">CSS</button><button data-l="js">JS</button><button data-l="py">Python</button><button data-l="full">Trang đầy đủ</button>
     </div>
     <textarea id="ed" spellcheck="false" aria-label="Trình soạn code"></textarea>
     <div class="row"><button class="try" id="run">Chạy</button><span class="hint" id="status"></span></div>
     <div id="webout"><iframe id="frame" title="Kết quả" sandbox="allow-scripts"></iframe></div>
-    <pre id="py-out" hidden>Kết quả Python sẽ hiện ở đây.</pre>
+    <pre id="py-out" hidden>Kết quả Python sẽ hiện ở đây. Nếu code có input(), một hộp thoại sẽ hiện ra để bạn nhập.</pre>
   </div>
+</section>
+
+<section id="samples">
+  <div class="card"><h2>Thư viện mẫu</h2><p class="hint">Chọn nhóm rồi bấm "Mở và chạy" để sửa thử trong sân thực hành.</p><div class="tabs" id="chips"></div></div>
+  <div id="slist"></div>
 </section>
 
 <section id="vid">
@@ -105,7 +111,7 @@ for i in range(1, 4):
 ds = [3, 1, 2]
 print(sorted(ds))`}
 ];
-const store={html:LESSONS[0].c,css:LESSONS[1].c,js:LESSONS[2].c,py:LESSONS[3].c};
+const store={html:LESSONS[0].c,css:LESSONS[1].c,js:LESSONS[2].c,py:LESSONS[3].c,full:""};
 const $=s=>document.querySelector(s);
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 
@@ -129,8 +135,298 @@ $("#labtabs").onclick=e=>{if(e.target.dataset.l)setLang(e.target.dataset.l)};
 document.addEventListener("click",e=>{if(e.target.dataset.go){show("lab");setLang(e.target.dataset.go)}});
 setLang("html");
 
+const LBL={html:"HTML",css:"CSS",js:"JavaScript",py:"Python",full:"Game"};
+const HEAD='<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+const SAMPLES={
+html:[
+["Form đăng ký","Ô nhập, ô chọn và nút gửi.",`<h2>Đăng ký</h2>
+<form>
+  <label>Tên: <input placeholder="Nguyễn Văn A"></label><br><br>
+  <label>Email: <input type="email"></label><br><br>
+  <label>Cấp độ: <select><option>Mới học</option><option>Đã biết</option></select></label><br><br>
+  <button type="button">Gửi</button>
+</form>`],
+["Bảng điểm","Dùng thẻ table cho dữ liệu dạng bảng.",`<h2>Bảng điểm</h2>
+<table border="1" cellpadding="8">
+  <tr><th>Môn</th><th>Điểm</th></tr>
+  <tr><td>Toán</td><td>9</td></tr>
+  <tr><td>Văn</td><td>8</td></tr>
+</table>`],
+["Giới thiệu bản thân","Tiêu đề, đoạn văn, danh sách và liên kết.",`<h1>Mình là An</h1>
+<p>Đang học code để làm web.</p>
+<h3>Sở thích</h3>
+<ul><li>Chơi game</li><li>Nghe nhạc</li></ul>
+<a href="https://developer.mozilla.org/vi/" target="_blank">Tài liệu MDN</a>`]],
+css:[
+["Nút gradient","Nút bo tròn, phóng to khi rê chuột.",`button{background:linear-gradient(135deg,#2347d9,#7b9bff);color:#fff;border:0;padding:12px 22px;border-radius:999px;font-size:18px;transition:transform .2s}
+button:hover{transform:scale(1.1)}`],
+["Thẻ có bóng đổ","Nền tối, thẻ trắng, bóng lệch màu cam.",`body{background:#14213d;color:#fff}
+p{background:#fff;color:#14213d;padding:16px;border-radius:12px;box-shadow:6px 6px 0 #fca311;max-width:260px}
+h1{border-bottom:4px solid #fca311;display:inline-block}`],
+["Flexbox xếp hàng ngang","Dàn các phần tử thành một hàng đều nhau.",`body{display:flex;gap:10px;justify-content:center;align-items:center;min-height:200px}
+h1,p,button{flex:1;margin:0;padding:20px;background:#fca311;text-align:center;border-radius:8px}`]],
+js:[
+["Đổi màu nền","Mỗi lần bấm là một màu ngẫu nhiên.",`const b=document.createElement("button");
+b.textContent="Đổi màu nền";
+document.body.appendChild(b);
+b.onclick=()=>{document.body.style.background="hsl("+Math.floor(Math.random()*360)+",70%,80%)"};`],
+["Đồng hồ","Cập nhật giờ mỗi giây bằng setInterval.",`const h=document.createElement("h1");
+document.body.appendChild(h);
+setInterval(()=>{h.textContent=new Date().toLocaleTimeString("vi-VN")},1000);`],
+["Danh sách việc cần làm","Thêm việc, bấm vào việc để xóa.",`document.body.innerHTML="<h3>Việc cần làm</h3><input id=i><button id=a>Thêm</button><ul id=l></ul>";
+document.getElementById("a").onclick=()=>{
+  const i=document.getElementById("i");
+  if(!i.value)return;
+  const li=document.createElement("li");
+  li.textContent=i.value;
+  li.onclick=()=>li.remove();
+  document.getElementById("l").appendChild(li);
+  i.value="";
+};`]],
+py:[
+["FizzBuzz","Bài kinh điển để học vòng lặp và điều kiện.",`for i in range(1, 21):
+    if i % 15 == 0:
+        print("FizzBuzz")
+    elif i % 3 == 0:
+        print("Fizz")
+    elif i % 5 == 0:
+        print("Buzz")
+    else:
+        print(i)`],
+["Điểm trung bình","Dùng dict để lưu điểm từng môn.",`diem = {"Toán": 9, "Văn": 7, "Anh": 8}
+tb = sum(diem.values()) / len(diem)
+for mon, d in diem.items():
+    print(mon, ":", d)
+print("Trung bình:", round(tb, 2))`],
+["Số nguyên tố","Viết hàm và lọc danh sách.",`def la_nguyen_to(n):
+    if n < 2:
+        return False
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+print([n for n in range(50) if la_nguyen_to(n)])`],
+["Class con mèo","Làm quen với lập trình hướng đối tượng.",`class Meo:
+    def __init__(self, ten):
+        self.ten = ten
+    def keu(self):
+        return self.ten + " kêu: meo meo"
+
+for ten in ["Mướp", "Tom"]:
+    print(Meo(ten).keu())`]],
+full:[
+["Rắn săn mồi","Ăn mồi để dài ra, đừng đâm vào tường hay vào thân. Có nút bấm cho điện thoại.",HEAD+`<style>body{margin:0;background:#0f1b33;color:#fff;font-family:sans-serif;text-align:center}canvas{background:#16223a;border:2px solid #fca311;margin-top:6px}button{font-size:20px;width:56px;height:44px;margin:2px}</style>
+<div id="s">Điểm: 0</div>
+<canvas id="c" width="240" height="240"></canvas>
+<div><button onclick="d(0,-1)">▲</button></div>
+<div><button onclick="d(-1,0)">◀</button><button onclick="d(0,1)">▼</button><button onclick="d(1,0)">▶</button></div>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d"),st=document.getElementById("s"),N=12,S=20;
+let sn,dx,dy,f,sc,t;
+function start(){sn=[{x:5,y:6}];dx=1;dy=0;sc=0;nf();clearInterval(t);t=setInterval(step,150)}
+function nf(){f={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}
+function d(a,b){if(a!==-dx||b!==-dy){dx=a;dy=b}}
+function step(){
+  const h={x:sn[0].x+dx,y:sn[0].y+dy};
+  if(h.x<0||h.y<0||h.x>=N||h.y>=N||sn.some(p=>p.x===h.x&&p.y===h.y)){st.textContent="Thua! Điểm: "+sc+". Chơi lại...";start();return}
+  sn.unshift(h);
+  if(h.x===f.x&&h.y===f.y){sc++;nf();st.textContent="Điểm: "+sc}else sn.pop();
+  x.clearRect(0,0,240,240);
+  x.fillStyle="#fca311";x.fillRect(f.x*S,f.y*S,S-2,S-2);
+  x.fillStyle="#7b9bff";sn.forEach(p=>x.fillRect(p.x*S,p.y*S,S-2,S-2));
+}
+document.onkeydown=e=>{const m={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(m){d(m[0],m[1]);e.preventDefault()}};
+start();
+<\/script>`],
+["Cờ ca-rô 3x3","Hai người thay phiên đánh X và O.",HEAD+`<style>body{font-family:sans-serif;text-align:center;background:#eef2f7}#b{display:grid;grid-template-columns:repeat(3,80px);gap:6px;justify-content:center;margin:12px}#b button{height:80px;font-size:40px;font-weight:700}</style>
+<h3 id="m">Lượt X</h3><div id="b"></div><button onclick="init()">Chơi lại</button>
+<script>
+let g,p,over;const b=document.getElementById("b"),m=document.getElementById("m");
+const W=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function init(){g=Array(9).fill("");p="X";over=false;m.textContent="Lượt X";b.innerHTML="";
+  g.forEach((_,i)=>{const e=document.createElement("button");e.onclick=()=>go(i,e);b.appendChild(e)})}
+function go(i,e){
+  if(g[i]||over)return;
+  g[i]=p;e.textContent=p;
+  if(W.some(w=>w.every(k=>g[k]===p))){m.textContent=p+" thắng!";over=true;return}
+  if(g.every(v=>v)){m.textContent="Hòa";over=true;return}
+  p=p==="X"?"O":"X";m.textContent="Lượt "+p;
+}
+init();
+<\/script>`],
+["Đoán số","Máy nghĩ một số từ 1 đến 100, bạn đoán.",HEAD+`<style>body{font-family:sans-serif;text-align:center;background:#eef2f7;padding:16px}input,button{font-size:18px;padding:8px}</style>
+<h3>Đoán số từ 1 đến 100</h3><input id="n" type="number"> <button onclick="g()">Đoán</button><p id="m"></p>
+<script>
+let s=Math.floor(Math.random()*100)+1,c=0;
+function g(){
+  const v=+document.getElementById("n").value,m=document.getElementById("m");
+  c++;
+  if(v===s){m.textContent="Đúng rồi! Sau "+c+" lần.";s=Math.floor(Math.random()*100)+1;c=0}
+  else m.textContent=v<s?"Số cần tìm lớn hơn":"Số cần tìm nhỏ hơn";
+}
+<\/script>`],
+["Bắt mục tiêu","Bấm trúng 🎯 càng nhiều càng tốt trong 15 giây.",HEAD+`<style>body{font-family:sans-serif;text-align:center;background:#eef2f7}#a{position:relative;height:260px;border:2px solid #14213d;margin:8px;background:#fff}#t{position:absolute;width:56px;height:56px;border-radius:50%;border:0;background:#fca311;font-size:26px}</style>
+<h3>Điểm: <span id="s">0</span> | Còn: <span id="l">0</span>s</h3><div id="a"><button id="t">🎯</button></div><button onclick="go()">Chơi</button>
+<script>
+let s=0,l=0,iv;const t=document.getElementById("t"),a=document.getElementById("a");
+function mv(){t.style.left=Math.random()*(a.clientWidth-60)+"px";t.style.top=Math.random()*(a.clientHeight-60)+"px"}
+t.onclick=()=>{if(l>0){s++;document.getElementById("s").textContent=s;mv()}};
+function go(){s=0;l=15;document.getElementById("s").textContent=0;mv();clearInterval(iv);
+  iv=setInterval(()=>{l--;document.getElementById("l").textContent=l;if(l<=0)clearInterval(iv)},1000)}
+<\/script>`]]
+};
+SAMPLES.html.push(
+["Menu quán","Danh sách có thứ tự và chữ nghiêng.",`<h2>Menu quán nhà</h2>
+<ol><li>Cà phê sữa - 25k</li><li>Trà đào - 30k</li><li>Bạc xỉu - 28k</li></ol>
+<p><em>Giá có thể thay đổi.</em></p>`],
+["Khảo sát","Nút chọn một, ô tick nhiều và ô nhập dài.",`<h3>Bạn học gì?</h3>
+<label><input type="radio" name="x"> Web</label>
+<label><input type="radio" name="x"> Python</label><br>
+<label><input type="checkbox"> Có laptop</label>
+<label><input type="checkbox"> Có điện thoại</label><br>
+<textarea rows="3" placeholder="Mục tiêu của bạn"></textarea>`],
+["Bố cục chuẩn","header, nav, main, footer chia trang rõ ràng.",`<header><h1>Blog của mình</h1></header>
+<nav><a href="#">Trang chủ</a> | <a href="#">Bài viết</a></nav>
+<main><h2>Bài mới</h2><p>Hôm nay mình học HTML.</p></main>
+<footer><small>2026</small></footer>`],
+["Hỏi đáp thu gọn","Thẻ details mở ra, đóng lại không cần JS.",`<details><summary>HTML là gì?</summary><p>Ngôn ngữ đánh dấu cấu trúc trang web.</p></details>
+<details><summary>CSS là gì?</summary><p>Ngôn ngữ tạo kiểu cho trang.</p></details>
+<details><summary>JS là gì?</summary><p>Ngôn ngữ làm trang tương tác.</p></details>`]);
+SAMPLES.css.push(
+["Chữ cầu vồng","Tô gradient lên chữ.",`h1{font-size:48px;background:linear-gradient(90deg,red,orange,green,blue);-webkit-background-clip:text;background-clip:text;color:transparent}`],
+["Nút nhảy","Animation keyframes lặp vô hạn.",`@keyframes nhay{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+button{animation:nhay 1s infinite;padding:12px 20px;font-size:18px}`],
+["Lưới 3 cột","CSS Grid chia đều ba cột.",`body{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+h1,p,button{margin:0;padding:16px;background:#cfe0ff;border-radius:8px;text-align:center}`],
+["Giao diện kiểu hacker","Nền đen, chữ xanh, viền phát sáng.",`body{background:#0a0a0a;color:#33ff66;font-family:monospace}
+button{background:#111;color:#33ff66;border:1px solid #33ff66;padding:10px 16px;box-shadow:0 0 10px #33ff66}`]);
+SAMPLES.js.push(
+["Cộng hai số","Đọc giá trị từ ô nhập.",`document.body.innerHTML="<h3>Cộng hai số</h3><input id=a type=number> + <input id=b type=number> <button id=go>=</button> <b id=r></b>";
+document.getElementById("go").onclick=()=>{
+  const a=+document.getElementById("a").value,b=+document.getElementById("b").value;
+  document.getElementById("r").textContent=a+b;
+};`],
+["Bộ đếm","Nút tăng giảm với biến toàn cục.",`let n=0;
+document.body.innerHTML="<h1 id=n>0</h1><button id=m>-</button><button id=p>+</button>";
+const show=()=>document.getElementById("n").textContent=n;
+document.getElementById("p").onclick=()=>{n++;show()};
+document.getElementById("m").onclick=()=>{n--;show()};`],
+["Tung xúc xắc","Số ngẫu nhiên từ 1 đến 6.",`document.body.innerHTML="<h1 id=d style='font-size:80px;margin:0'>🎲</h1><button id=r>Tung xúc xắc</button>";
+document.getElementById("r").onclick=()=>{
+  const n=Math.floor(Math.random()*6)+1;
+  document.getElementById("d").textContent="⚀⚁⚂⚃⚄⚅"[n-1]+" "+n;
+};`],
+["Đếm ký tự","Cập nhật ngay khi bạn gõ.",`document.body.innerHTML="<textarea id=t rows=4 style='width:100%'></textarea><p id=c>0 ký tự, 0 từ</p>";
+document.getElementById("t").oninput=e=>{
+  const v=e.target.value.trim();
+  document.getElementById("c").textContent=e.target.value.length+" ký tự, "+(v?v.split(" ").filter(Boolean).length:0)+" từ";
+};`]);
+SAMPLES.py.push(
+["Tính BMI (có input)","Có input(): hộp thoại hiện ra để bạn nhập số.",`can_nang = float(input("Cân nặng (kg): "))
+chieu_cao = float(input("Chiều cao (m): "))
+bmi = can_nang / chieu_cao ** 2
+print("BMI:", round(bmi, 1))
+if bmi < 18.5:
+    print("Hơi gầy")
+elif bmi < 25:
+    print("Bình thường")
+else:
+    print("Hơi thừa cân")`],
+["Đoán số (có input)","Vòng lặp while và so sánh với số ngẫu nhiên.",`import random
+so = random.randint(1, 20)
+lan = 0
+while True:
+    lan += 1
+    doan = int(input("Đoán số từ 1 đến 20: "))
+    if doan == so:
+        print("Đúng rồi, sau", lan, "lần")
+        break
+    print("Lớn hơn" if so > doan else "Nhỏ hơn")`],
+["Đếm từ","Dùng dict để đếm và sắp xếp.",`cau = "hoc code moi ngay hoc code de gioi"
+dem = {}
+for tu in cau.split():
+    dem[tu] = dem.get(tu, 0) + 1
+for tu, n in sorted(dem.items(), key=lambda kv: -kv[1]):
+    print(tu, n)`]);
+SAMPLES.full.push(
+["Lật thẻ tìm cặp","Lật hai thẻ, trùng nhau thì giữ lại.",HEAD+`<style>body{font-family:sans-serif;text-align:center;background:#eef2f7}#b{display:grid;grid-template-columns:repeat(4,64px);gap:6px;justify-content:center;margin:12px}#b button{height:64px;font-size:30px}</style>
+<h3 id="m">Lật tìm cặp giống nhau</h3><div id="b"></div><button onclick="init()">Chơi lại</button>
+<script>
+const E=["🍎","🍌","🍇","🍒","🍋","🍉","🥝","🍓"];
+let f,open,lock,pairs;const b=document.getElementById("b"),m=document.getElementById("m");
+function init(){
+  f=E.concat(E).sort(()=>Math.random()-.5);open=[];lock=false;pairs=0;
+  m.textContent="Lật tìm cặp giống nhau";b.innerHTML="";
+  f.forEach((v,i)=>{const e=document.createElement("button");e.textContent="?";e.onclick=()=>flip(i,e);b.appendChild(e)});
+}
+function flip(i,e){
+  if(lock||e.disabled||open.some(o=>o.i===i))return;
+  e.textContent=f[i];open.push({i:i,e:e});
+  if(open.length===2){
+    const a=open[0],c=open[1];
+    if(f[a.i]===f[c.i]){a.e.disabled=c.e.disabled=true;open=[];if(++pairs===8)m.textContent="Thắng rồi!"}
+    else{lock=true;setTimeout(()=>{a.e.textContent=c.e.textContent="?";open=[];lock=false},700)}
+  }
+}
+init();
+<\/script>`],
+["Kéo búa bao","Đấu với máy, có tính điểm thắng thua.",HEAD+`<style>body{font-family:sans-serif;text-align:center;background:#eef2f7}button{font-size:36px;margin:6px;padding:8px 14px}</style>
+<h3>Kéo - Búa - Bao</h3>
+<div><button onclick="p(0)">✌️</button><button onclick="p(1)">✊</button><button onclick="p(2)">✋</button></div>
+<h3 id="m">Chọn đi!</h3><p id="s">Thắng 0 - Thua 0 - Hòa 0</p>
+<script>
+const I=["✌️","✊","✋"];let w=0,l=0,h=0;
+function p(a){
+  const c=Math.floor(Math.random()*3),r=(a-c+3)%3;
+  if(r===0)h++;else if(r===1)w++;else l++;
+  document.getElementById("m").textContent=I[a]+" vs "+I[c]+(r===0?" Hòa":r===1?" Bạn thắng":" Bạn thua");
+  document.getElementById("s").textContent="Thắng "+w+" - Thua "+l+" - Hòa "+h;
+}
+<\/script>`],
+["Nhảy tránh chướng ngại","Bấm Nhảy hoặc phím cách để vượt chướng ngại vật.",HEAD+`<style>body{margin:0;background:#0f1b33;color:#fff;font-family:sans-serif;text-align:center}canvas{background:#16223a;border:2px solid #fca311;margin-top:6px;max-width:100%}button{font-size:20px;padding:10px 24px;margin-top:8px}</style>
+<div id="s">Điểm: 0</div><canvas id="c" width="300" height="140"></canvas><br><button onclick="jump()">Nhảy</button>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d"),st=document.getElementById("s");
+let y,vy,o,sc,sp,t;
+function start(){y=110;vy=0;o=[{x:320,w:16,h:30}];sc=0;sp=3;clearInterval(t);t=setInterval(tick,20)}
+function jump(){if(y>=110)vy=-9}
+function tick(){
+  vy+=.5;y=Math.min(110,y+vy);if(y>=110)vy=0;
+  o.forEach(b=>b.x-=sp);
+  if(o[0].x<-20){o.shift();sc++;sp+=.15;st.textContent="Điểm: "+sc}
+  if(o[o.length-1].x<180)o.push({x:320+Math.random()*100,w:16,h:20+Math.random()*25});
+  if(o.some(b=>b.x<50&&b.x+b.w>30&&y+20>130-b.h)){st.textContent="Thua! Điểm: "+sc;start();return}
+  x.clearRect(0,0,300,140);x.fillStyle="#7b9bff";x.fillRect(30,y,20,20);
+  x.fillStyle="#fca311";o.forEach(b=>x.fillRect(b.x,130-b.h,b.w,b.h));x.fillRect(0,130,300,10);
+}
+document.onkeydown=e=>{if(e.key===" "||e.key==="ArrowUp"){jump();e.preventDefault()}};
+start();
+<\/script>`]);
+store.full=SAMPLES.full[0][2];
+
+let sf="html";
+function renderS(){
+  $("#chips").innerHTML=Object.keys(LBL).map(k=>`<button data-f="${k}" class="${k===sf?"on":""}">${LBL[k]}</button>`).join("");
+  $("#slist").innerHTML=SAMPLES[sf].map((x,i)=>`<div class="card"><h2>${x[0]}</h2><p>${x[1]}</p><pre>${esc(x[2].slice(0,200))}${x[2].length>200?"\n...":""}</pre><button class="try" data-load="${sf}:${i}">Mở và chạy</button></div>`).join("");
+}
+renderS();
+document.addEventListener("click",e=>{
+  const f=e.target.dataset.f;
+  if(f){sf=f;renderS();return}
+  const L=e.target.dataset.load;
+  if(L){
+    const [k,i]=L.split(":");
+    store[k]=SAMPLES[k][i][2];
+    show("lab");
+    if(cur===k)$("#ed").value=store[k];else setLang(k);
+    if(k!=="py")runWeb();
+  }
+});
+
 function runWeb(){
   store[cur]=$("#ed").value;
+  if(cur==="full"){$("#frame").srcdoc=store.full;return}
   $("#frame").srcdoc=`<!DOCTYPE html><meta charset="utf-8"><style>body{font-family:sans-serif;padding:12px}${store.css}</style>${store.html}<script>try{${store.js}}catch(e){document.body.insertAdjacentHTML("beforeend","<p style='color:red'>Lỗi JS: "+e.message+"</p>")}<\/script>`;
 }
 let pyodide=null;
@@ -142,6 +438,7 @@ async function runPy(){
       st.textContent="Đang tải Python (lần đầu hơi lâu)...";
       await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/pyodide@0.26.4/pyodide.js";s.onload=res;s.onerror=()=>rej(new Error("Không tải được Python. Kiểm tra mạng."));document.head.appendChild(s)});
       pyodide=await loadPyodide();
+      pyodide.setStdin({stdin:()=>prompt("Python đang hỏi (input):")});
     }
     let buf="";
     pyodide.setStdout({batched:s=>buf+=s+"\n"});
